@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Environment (keep .env.example, .env.docker.example)
+.env
+
+# IDE
+.cursor/
+.idea/
+*.plan.md
+
+# Data: ignore contents but keep .gitkeep
+processed/*
+!processed/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

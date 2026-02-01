@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Package Tracking — Mockup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="loginPanel" class="login-panel">
+    <div class="login-box">
+      <h2>Package Tracking</h2>
+      <p class="login-hint">Sign in to continue</p>
+      <form id="loginForm">
+        <div class="form-row"><label for="loginUser">Username</label><input type="text" id="loginUser" autocomplete="username"></div>
+        <div class="form-row"><label for="loginPass">Password</label><input type="password" id="loginPass" autocomplete="current-password"></div>
+        <button type="submit" id="loginBtn">Log in</button>
+      </form>
+      <p class="login-mock-hint">Mockup: default admin — username <code>admin</code>, password <code>admin</code>.</p>
+    </div>
+  </div>
+
+  <div id="appContainer" class="hidden">
+  <header>
+    <h1>Package Tracking</h1>
+    <nav>
+      <button type="button" data-tab="upload" class="active">Upload</button>
+      <button type="button" data-tab="records">Records</button>
+      <button type="button" data-tab="users" id="usersTabBtn" class="hidden">Users</button>
+      <button type="button" data-tab="roles" id="rolesTabBtn" class="hidden">Roles</button>
+    </nav>
+    <span id="headerUsername" class="header-username" aria-hidden="true"></span>
+    <button type="button" id="logoutBtn" class="logout-btn">Log out</button>
+  </header>
+
+  <main>
+    <section id="upload" class="panel active">
+      <h2>Upload images</h2>
+      <div class="upload-area" id="uploadArea">
+        <p>Drag and drop images here or click to choose files</p>
+        <input type="file" id="fileInput" accept="image/jpeg,image/jpg,image/png" multiple hidden>
+      </div>
+      <p class="hint upload-tip">Select images, set Source (1688/Taobao) if needed, then Process now or Schedule. Click a thumbnail for full-size; use Remove to drop files. For image previews from processed/, run from project root: <code>python -m http.server 8000</code> then open <code>http://localhost:8000/frontend/</code></p>
+      <p id="uploadSummary" class="upload-summary hidden"></p>
+      <div id="uploadPreviewWrap" class="upload-preview-wrap hidden">
+        <table id="uploadPreviewTable" class="upload-preview-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Preview</th>
+              <th>File name</th>
+              <th>Source / data</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="uploadPreviewBody"></tbody>
+        </table>
+      </div>
+      <div class="upload-actions">
+        <button type="button" id="processNowBtn" disabled>Process now</button>
+        <button type="button" id="scheduleBtn" disabled>Schedule</button>
+      </div>
+      <div id="batchProgressSection" class="batch-progress-section hidden">
+        <h3 class="table-header">Batch progress</h3>
+        <table class="batch-progress-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Images</th>
+              <th>Batch</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="batchProgressBody"></tbody>
+        </table>
+        <div class="batch-progress-actions">
+          <button type="button" id="clearCompletedBatchesBtn">Clear completed</button>
+        </div>
+      </div>
+      <div id="scheduleSection" class="schedule-section hidden">
+        <h3 class="table-header">Scheduled <span id="scheduleCount">(0)</span></h3>
+        <ul id="scheduleList" class="schedule-list"></ul>
+        <div class="schedule-actions">
+          <button type="button" id="processQueueBtn">Process queue</button>
+          <button type="button" id="clearScheduleBtn">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="records" class="panel">
+      <h2>Records</h2>
+      <p class="meta">All tracking records (saved in browser).</p>
+      <div class="filter-bar">
+        <label for="recordFilter" class="filter-label">Search</label>
+        <input type="text" id="recordFilter" class="filter-input" placeholder="Search all fields…" aria-label="Search all fields">
+        <span id="filterCount" class="filter-count"></span>
+      </div>
+      <h3 class="table-header">Tracking Records</h3>
+      <div class="toolbar">
+        <button type="button" id="deleteSelectedRecordsBtn" disabled title="Delete selected records">Delete selected</button>
+        <button type="button" id="exportAllCsv">Export CSV</button>
+        <button type="button" id="exportAllJson">Export JSON</button>
+        <div class="customize-wrap">
+          <button type="button" id="customizeColumnsBtn" class="btn-customize" aria-haspopup="true" aria-expanded="false">Customize columns</button>
+          <div id="customizeDropdown" class="customize-dropdown hidden" role="menu">
+            <div class="customize-title">Show columns</div>
+            <label class="customize-check"><input type="checkbox" data-col="select"> Select</label>
+            <label class="customize-check"><input type="checkbox" data-col="rowNum"> #</label>
+            <label class="customize-check"><input type="checkbox" data-col="batchNumber"> Batch #</label>
+            <label class="customize-check"><input type="checkbox" data-col="createdAt"> Create date</label>
+            <label class="customize-check"><input type="checkbox" data-col="lastModifiedAt"> Last modified</label>
+            <label class="customize-check"><input type="checkbox" data-col="source"> Source</label>
+            <label class="customize-check"><input type="checkbox" data-col="file"> Image File</label>
+            <label class="customize-check"><input type="checkbox" data-col="courier"> Courier</label>
+            <label class="customize-check"><input type="checkbox" data-col="tracking"> Tracking Number</label>
+            <label class="customize-check"><input type="checkbox" data-col="arrived"> Status</label>
+            <label class="customize-check"><input type="checkbox" data-col="arrivalDate"> Arrival date</label>
+            <label class="customize-check"><input type="checkbox" data-col="receiver"> Receiver address</label>
+            <label class="customize-check"><input type="checkbox" data-col="notes"> System note</label>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="recordsTable">
+          <thead>
+            <tr id="recordsTableHeadRow">
+              <th class="th-select" data-column-id="select"><input type="checkbox" id="recordsSelectAll" aria-label="Select all rows" title="Select all"></th>
+              <th class="th-sortable" data-sort="rowNum" data-column-id="rowNum" aria-sort="none"><span class="th-inner"><span class="th-label">#</span></span></th>
+              <th class="th-sortable th-with-filter" data-sort="batchNumber" data-column-id="batchNumber" aria-sort="none"><span class="th-inner"><span class="th-label">Batch #</span><button type="button" class="th-filter-btn" data-column-id="batchNumber" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="createdAt" data-column-id="createdAt" aria-sort="none"><span class="th-inner"><span class="th-label">Create date</span><button type="button" class="th-filter-btn" data-column-id="createdAt" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="lastModifiedAt" data-column-id="lastModifiedAt" aria-sort="none"><span class="th-inner"><span class="th-label">Last modified</span><button type="button" class="th-filter-btn" data-column-id="lastModifiedAt" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="source" data-column-id="source" aria-sort="none"><span class="th-inner"><span class="th-label">Source</span><button type="button" class="th-filter-btn" data-column-id="source" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="file" data-column-id="file" aria-sort="none"><span class="th-inner"><span class="th-label">Image File</span><button type="button" class="th-filter-btn" data-column-id="file" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="courier" data-column-id="courier" aria-sort="none"><span class="th-inner"><span class="th-label">Courier</span><button type="button" class="th-filter-btn" data-column-id="courier" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="tracking" data-column-id="tracking" aria-sort="none"><span class="th-inner"><span class="th-label">Tracking Number</span><button type="button" class="th-filter-btn" data-column-id="tracking" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="arrived" data-column-id="arrived" aria-sort="none"><span class="th-inner"><span class="th-label">Last Arrived / Status</span><button type="button" class="th-filter-btn" data-column-id="arrived" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="arrivalDate" data-column-id="arrivalDate" aria-sort="none"><span class="th-inner"><span class="th-label">Arrival date</span><button type="button" class="th-filter-btn" data-column-id="arrivalDate" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="receiver" data-column-id="receiver" aria-sort="none"><span class="th-inner"><span class="th-label">Receiver address</span><button type="button" class="th-filter-btn" data-column-id="receiver" aria-label="Filter column">▾</button></span></th>
+              <th class="th-sortable th-with-filter" data-sort="notes" data-column-id="notes" aria-sort="none"><span class="th-inner"><span class="th-label">System note</span><button type="button" class="th-filter-btn" data-column-id="notes" aria-label="Filter column">▾</button></span></th>
+              <th data-column-id="actions"><span class="th-inner"><span class="th-label">Actions</span></span></th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="columnFilterDropdown" class="column-filter-dropdown hidden" role="menu"></div>
+      <div id="rowActionDropdown" class="row-action-dropdown hidden" role="menu"></div>
+      <div id="rowDetailsPopover" class="row-details-popover hidden" role="tooltip"></div>
+    </section>
+
+    <section id="users" class="panel">
+      <h2>Users</h2>
+      <p class="meta">Manage users and roles.</p>
+      <div class="users-toolbar">
+        <button type="button" id="addUserBtn" class="btn-add-user">Add user</button>
+      </div>
+      <div class="table-scroll users-table-wrap">
+        <table id="usersTable" class="users-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roles" class="panel">
+      <h2>Roles</h2>
+      <p class="meta">Manage roles and their permissions.</p>
+      <div class="users-toolbar">
+        <button type="button" id="addRoleBtn" class="btn-add-user">Add role</button>
+      </div>
+      <div class="table-scroll users-table-wrap">
+        <table id="rolesTable" class="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Permissions</th>
+              <th>Users</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rolesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <div id="scheduleTimeModal" class="modal hidden">
+    <div class="modal-content schedule-time-modal">
+      <h3>Schedule for</h3>
+      <div class="schedule-time-form">
+        <label for="scheduleTimePreset" class="schedule-time-label">When to run</label>
+        <select id="scheduleTimePreset" class="schedule-time-select">
+          <option value="asap">As soon as possible</option>
+          <option value="30m">In 30 minutes</option>
+          <option value="1h">In 1 hour</option>
+          <option value="4h">In 4 hours</option>
+          <option value="tomorrow9">Tomorrow 9:00 AM</option>
+          <option value="custom">Custom date &amp; time</option>
+        </select>
+        <div id="scheduleTimeCustomWrap" class="schedule-time-custom hidden">
+          <label for="scheduleTimeCustom" class="schedule-time-label">Date &amp; time</label>
+          <input type="datetime-local" id="scheduleTimeCustom" class="schedule-time-input">
+        </div>
+      </div>
+      <div class="schedule-time-actions">
+        <button type="button" id="scheduleTimeCancel" class="btn-schedule-cancel">Cancel</button>
+        <button type="button" id="scheduleTimeConfirm" class="btn-schedule-confirm">Add to schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="imageLightboxModal" class="modal hidden">
+    <div class="lightbox-backdrop">
+      <button type="button" id="lightboxClose" class="modal-close lightbox-close" aria-label="Close">&times;</button>
+      <img id="lightboxImage" src="" alt="Full size">
+    </div>
+  </div>
+
+  <div id="previewModal" class="modal hidden">
+    <div class="modal-content preview-modal-content">
+      <div class="preview-modal-header">
+        <h3>Preview — Image, data &amp; raw</h3>
+        <div class="preview-modal-actions">
+          <button type="button" id="previewEdit" class="btn-preview-edit">Edit</button>
+          <button type="button" id="previewSave" class="btn-preview-save hidden">Save</button>
+          <button type="button" id="previewClose" class="modal-close" aria-label="Close">&times;</button>
+        </div>
+      </div>
+      <div class="preview-modal-body preview-three-cols">
+        <div class="preview-col preview-col-image">
+          <span class="preview-col-title">Image</span>
+          <div class="preview-image-wrap">
+            <img id="previewImage" src="" alt="Tracking image">
+            <p id="previewImagePlaceholder" class="preview-placeholder hidden">Image not available</p>
+          </div>
+        </div>
+        <div class="preview-col preview-col-extracted">
+          <span class="preview-col-title">Extracted data</span>
+          <div class="preview-fields">
+            <div class="preview-field"><label class="preview-label">Source</label><input type="text" id="previewInputSource" class="preview-input"></div>
+            <div class="preview-field"><label class="preview-label">Image File</label><input type="text" id="previewInputFile" class="preview-input"></div>
+            <div class="preview-field"><label class="preview-label">Courier</label><input type="text" id="previewInputCourier" class="preview-input"></div>
+            <div class="preview-field"><label class="preview-label">Tracking Number</label><input type="text" id="previewInputTracking" class="preview-input"></div>
+            <div class="preview-field"><label class="preview-label">Last Arrived / Status</label><input type="text" id="previewInputArrived" class="preview-input"></div>
+            <div class="preview-field"><label class="preview-label">Arrival date</label><input type="text" id="previewInputArrivalDate" class="preview-input"></div>
+            <div class="preview-field"><label class="preview-label">Receiver address</label><input type="text" id="previewInputReceiver" class="preview-input"></div>
+            <div class="preview-field"><label class="preview-label">System note</label><input type="text" id="previewInputNotes" class="preview-input"></div>
+          </div>
+        </div>
+        <div class="preview-col preview-col-raw">
+          <span class="preview-col-title">Raw data</span>
+          <pre id="previewRaw" class="preview-raw"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="userModal" class="modal hidden">
+    <div class="modal-content user-modal">
+      <h3 id="userModalTitle">Add user</h3>
+      <form id="userForm" class="user-form">
+        <div class="form-row">
+          <label for="userModalUsername">Username</label>
+          <input type="text" id="userModalUsername" required autocomplete="username">
+        </div>
+        <div class="form-row">
+          <label for="userModalPassword">Password <span id="userModalPasswordHint" class="optional-hint">(leave blank to keep current)</span></label>
+          <input type="password" id="userModalPassword" autocomplete="new-password">
+        </div>
+        <div class="form-row">
+          <label for="userModalRole">Role</label>
+          <select id="userModalRole">
+            <option value="">Loading…</option>
+          </select>
+        </div>
+      </form>
+      <div class="user-modal-actions">
+        <button type="button" id="userModalCancel" class="btn-user-cancel">Cancel</button>
+        <button type="button" id="userModalSave" class="btn-user-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="roleModal" class="modal hidden">
+    <div class="modal-content user-modal role-modal">
+      <h3 id="roleModalTitle">Add role</h3>
+      <form id="roleForm" class="user-form">
+        <div class="form-row">
+          <label for="roleModalName">Name</label>
+          <input type="text" id="roleModalName" required placeholder="e.g. Editor">
+        </div>
+        <div class="form-row">
+          <label for="roleModalDescription">Description</label>
+          <input type="text" id="roleModalDescription" placeholder="Optional">
+        </div>
+        <div class="form-row">
+          <label class="permissions-label">Permissions</label>
+          <div id="roleModalPermissions" class="permissions-checkbox-list"></div>
+        </div>
+      </form>
+      <div class="user-modal-actions">
+        <button type="button" id="roleModalCancel" class="btn-user-cancel">Cancel</button>
+        <button type="button" id="roleModalSave" class="btn-user-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
